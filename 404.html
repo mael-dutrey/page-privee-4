@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Ancêtres</title>
+<style>html,body{margin:0;background:#faf9f5;color:#141413}p{font:400 21px/1.5 Georgia,serif;text-align:center;padding:64px 24px;margin:0}</style>
+</head>
+<body>
+<p id="t" hidden>Cette page n’existe pas.</p>
+<script>
+// Une adresse que le service worker n'a pas prise (première visite, stockage vidé) : on retrouve la porte en remontant
+// les dossiers jusqu'à celui qui a porte.json, et elle rouvre la page demandée une fois le code tapé.
+(function () {
+  var segs = location.pathname.split('/'), essais = [];
+  for (var i = 1; i < segs.length; i++) essais.push(segs.slice(0, i).join('/') + '/');
+  function suivant(k) {
+    if (k >= essais.length) { document.getElementById('t').hidden = false; return; }
+    var base = essais[k];
+    fetch(base + 'porte.json', { cache: 'no-store' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (pj) {
+      if (!pj || typeof pj.sel !== 'string' || typeof pj.cle !== 'string' || typeof pj.sommaire !== 'string') return suivant(k + 1);
+      var rel = location.pathname.slice(base.length) + location.search;
+      location.replace(base + 'index.html?vers=' + encodeURIComponent(rel));
+    }, function () { suivant(k + 1); });
+  }
+  suivant(0);
+})();
+</script>
+</body>
+</html>

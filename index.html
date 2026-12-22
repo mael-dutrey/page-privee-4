@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<title>Ancêtres</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ancêtres">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf9f5">
+<link rel="preload" href="polices/manchette.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* La porte : en clair en ligne, rien de personnel. */
+@font-face{font-family:"Bodoni Moda";font-weight:700 900;font-display:block;src:url(polices/manchette.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-weight:400 700;font-display:swap;src:url(polices/serif.woff2) format("woff2")}
+:root{
+  --papier:#faf9f5;--encre:#141413;--gris:#5e5d59;--filet:#dedcd1;
+  --manchette:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;--serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --e2:8px;--e3:12px;--e4:16px;--e5:24px;--e6:32px;--e7:48px;--e8:64px;--marge:24px;--lecture:620px;
+  --d-court:.15s;--d-moyen:.3s;--d-arrivee:.4s;
+  --courbe:cubic-bezier(.16,1,.3,1);--courbe-arrivee:cubic-bezier(.25,1,.5,1);--courbe-presse:cubic-bezier(.165,.85,.45,1);--courbe-fleche:cubic-bezier(.77,0,.175,1);
+}
+@view-transition{navigation:auto}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--papier);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--papier);color:var(--encre);font:400 21px/1.5 var(--serif);-webkit-font-smoothing:antialiased;
+  font-kerning:normal;font-synthesis:none;padding:max(var(--e5),env(safe-area-inset-top)) max(var(--marge),env(safe-area-inset-right)) var(--e8) max(var(--marge),env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
+a{color:inherit;text-decoration:none}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+[hidden]{display:none!important}
+.page{max-width:1180px;margin:0 auto}
+
+/* la manchette : le seul mot en clair, en Bodoni */
+.manchette{padding:var(--e4) 0 var(--e3);text-align:center}
+.manchette h1{font:900 64px/1 var(--manchette);font-optical-sizing:none;font-variation-settings:"opsz" 11;letter-spacing:-.012em;white-space:nowrap;padding-bottom:4px}
+.filet-double{height:6px;border-top:3px solid var(--encre);border-bottom:1px solid var(--encre)}
+.service{padding:var(--e3) 0;border-bottom:1px solid var(--encre);text-align:center;font:600 16px/1.2 var(--serif);letter-spacing:.08em;text-transform:uppercase}
+
+.colonne{max-width:var(--lecture);margin:var(--e8) auto 0}
+.invite{font:400 22px/1.45 var(--serif);text-align:center;text-wrap:balance}
+.champ{display:block;width:100%;margin-top:var(--e6);min-height:72px;padding:0 0 var(--e2);border-bottom:1px solid var(--encre);
+  font:600 36px/1.2 var(--serif);text-align:center;letter-spacing:.01em;caret-color:var(--encre)}
+.champ:focus,.champ:focus-visible{outline:none;border-bottom-width:2px;padding-bottom:7px}
+.etat{min-height:28px;margin-top:var(--e4);font:500 18px/1.4 var(--serif);text-align:center}
+.bouton{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:var(--e3);padding:0 var(--e5);
+  border:1px solid var(--encre);background:var(--papier);font:600 18px/1 var(--serif);cursor:pointer}
+.bouton:active{background:var(--filet)}
+.bouton:disabled{color:var(--gris);border-color:var(--filet)}
+
+/* l'avancement : un filet qui se remplit d'encre */
+.jauge{height:3px;margin-top:var(--e6);background:var(--filet);overflow:hidden}
+.jauge span{display:block;height:100%;background:var(--encre);transform-origin:0 50%;transform:scaleX(0);transition:transform var(--d-moyen) var(--courbe)}
+.avance{margin-top:var(--e3);font:500 17px/1.35 var(--serif);font-variant-numeric:tabular-nums lining-nums;text-align:center}
+
+/* les portes : des colonnes séparées d'un filet */
+.portes{list-style:none;display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));margin-top:var(--e7);border-top:1px solid var(--encre)}
+.portes li+li{border-left:1px solid var(--encre)}
+.porte{display:flex;flex-direction:column;justify-content:space-between;gap:var(--e6);height:100%;padding:var(--e6) var(--e6) var(--e5)}
+.porte h2{font:700 44px/1.06 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.lire{display:inline-flex;align-items:center;gap:4px;font:600 18px/1 var(--serif);white-space:nowrap}
+.lire svg{width:18px;height:18px;flex:none}
+.porte:active{background:var(--encre);color:var(--papier)}
+@media (max-width:640px){
+  .manchette h1{font-size:52px}
+  .portes{grid-template-columns:1fr}
+  .portes li+li{border-left:0;border-top:1px solid var(--encre)}
+  .porte{padding:var(--e5) 0}
+  .porte:active{box-shadow:0 0 0 8px var(--encre)}
+  .porte h2{font-size:36px}
+}
+@media (orientation:landscape) and (min-width:1000px){ .manchette h1{font-size:96px} .colonne{margin-top:var(--e7)} }
+@media (prefers-reduced-motion:no-preference){
+  .arrive{animation:arrive var(--d-arrivee) var(--courbe-arrivee) both}
+  @keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .lire svg{transition:transform var(--d-moyen) var(--courbe-fleche)}
+  .porte:active .lire svg{transform:translateX(2px)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--d-moyen);animation-timing-function:var(--courbe)}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="manchette"><h1 id="titre">Ancêtres</h1></div>
+    <div class="filet-double"></div>
+    <p class="service" id="date">&nbsp;</p>
+  </header>
+
+  <main>
+    <form class="colonne" id="code" autocomplete="off" hidden>
+      <label class="invite" for="champ" style="display:block">Tape le code pour ouvrir le journal.</label>
+      <input class="champ" id="champ" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <p class="etat" id="code-etat" role="status" aria-live="polite"></p>
+      <button class="bouton" type="submit" id="ouvrir">Ouvrir</button>
+    </form>
+
+    <section class="colonne" id="prepa" hidden>
+      <p class="invite">Le journal se prépare sur cet appareil. Cela ne se fait qu’une fois.</p>
+      <div class="jauge" aria-hidden="true"><span id="jauge"></span></div>
+      <p class="avance" id="avance" role="status" aria-live="polite">&nbsp;</p>
+    </section>
+
+    <ul class="portes" id="portes" hidden></ul>
+
+    <section class="colonne" id="message" hidden>
+      <p class="invite" id="message-texte"></p>
+      <button class="bouton" type="button" id="reessayer" style="margin-top:32px">Réessayer</button>
+    </section>
+  </main>
+</div>
+<script src="noyau.js"></script>
+<script>
+(function () {
+  'use strict';
+  var N = window.NOYAU;
+  var BASE = new URL('./', location.href).href;
+  var $ = function (id) { return document.getElementById(id); };
+  var FLECHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var VERS = new URLSearchParams(location.search).get('vers');
+  var ET = null, PJ = null, KEK = null, CLE = null, SOM = null, REG = null, enCours = false;
+
+  try { $('date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (x) {}
+
+  function montre(id) {
+    ['code', 'prepa', 'portes', 'message'].forEach(function (k) { $(k).hidden = k !== id; });
+    var el = $(id); if (el.classList.contains('arrive')) return;   // déjà là (un code faux) : rien ne clignote
+    ['code', 'prepa', 'portes', 'message'].forEach(function (k) { $(k).classList.remove('arrive'); });
+    void el.offsetWidth; el.classList.add('arrive');
+  }
+  function message(t, bouton) { $('message-texte').textContent = t; $('reessayer').hidden = !bouton; montre('message'); }
+
+  // ---------- 1. le départ ----------
+  function porteJson() {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var minuteur = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    return fetch('porte.json', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { clearTimeout(minuteur); return N.porteValide(j) ? j : null; },
+            function () { clearTimeout(minuteur); return null; });
+  }
+
+  function demarrer() {
+    if (enCours) return; enCours = true;
+    Promise.all([N.lire('kek'), N.lire('etat'), porteJson()]).then(function (r) {
+      KEK = r[0] || null; ET = r[1] || null;
+      PJ = r[2] || (ET && ET.courant) || null;
+      var enLigne = !!r[2];
+      enCours = false;
+      if (!PJ) return message('Il faut Internet pour ouvrir le journal la première fois.', true);
+      if (!KEK) return demanderCode('');
+      return N.ouvrirCle(PJ, KEK).then(function (cle) { CLE = cle; return preparerOuRepli(); }, function (e) {
+        if (e && e.message === 'code') {
+          // hors ligne, la clé gardée ne s'efface jamais : on attend le wifi pour relire porte.json
+          if (!enLigne) return message('Il faut Internet pour rouvrir le journal.', true);
+          // en ligne : le code a changé à la dernière fabrication
+          KEK = null; return N.effacer('kek').then(function () { demanderCode(''); });
+        }
+        throw e;
+      });
+    }).catch(function (e) { enCours = false; panne(e); });
+  }
+
+  // ---------- 2. le code ----------
+  function demanderCode(t) {
+    $('code-etat').textContent = t; montre('code');
+    try { $('champ').focus({ preventScroll: true }); } catch (x) {}
+  }
+  $('code').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('champ').value;
+    if (!N.normalise(v) || enCours) return;
+    enCours = true; $('ouvrir').disabled = true; $('code-etat').textContent = 'Un instant…';
+    N.deriver(v, PJ.sel, PJ.tours).then(function (kek) {
+      return N.ouvrirCle(PJ, kek).then(function (cle) {
+        KEK = kek; CLE = cle;
+        return N.ecrire('kek', kek);
+      });
+    }).then(function () {
+      enCours = false; $('ouvrir').disabled = false; $('champ').value = '';
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (x) {}
+      return preparerOuRepli();
+    }, function (err) {
+      enCours = false; $('ouvrir').disabled = false;
+      if (err && err.message === 'code') {
+        demanderCode('Ce n’est pas le bon code. Vérifie chaque lettre, puis réessaie.');
+        try { $('champ').select(); } catch (x) {}
+      } else panne(err);
+    }).catch(function (e) { enCours = false; panne(e); });
+  });
+
+  // ---------- 3. tout garder sur l'appareil ----------
+  // sans réseau au milieu d'une mise à jour, on rouvre la version complète d'avant
+  function preparerOuRepli() {
+    return preparer().catch(function (e) {
+      if (e && e.message === 'reseau' && ET && ET.courant && ET.courant.sommaire !== PJ.sommaire) {
+        PJ = ET.courant;
+        return N.ouvrirCle(PJ, KEK).then(function (cle) { CLE = cle; return preparer(); });
+      }
+      throw e;
+    });
+  }
+  // une version déjà gardée en entier (ET.complet) ne se recompte pas : lister le cache coûte 5 à 7 secondes
+  // pour 1 100 fichiers dans WebKit (mesuré le 18 décembre 2026) ; un fichier qui manquerait quand même se reprend
+  // au réseau par le service worker
+  function preparer() {
+    var deja = !!(ET && ET.courant && ET.courant.sommaire === PJ.sommaire && ET.complet === PJ.sommaire);
+    return N.sommaire(BASE, PJ, CLE, true).then(function (som) {
+      SOM = som;
+      if (deja) return 'deja';
+      var tailles = N.deuxTemps(som).avant;   // les planches de tout près attendent l'ouverture
+      var noms = Object.keys(tailles);
+      return caches.open(N.CACHE_D).then(function (c) {
+        return c.keys().then(function (reqs) {
+          var la = {}; reqs.forEach(function (q) { la[q.url] = 1; });
+          var manque = noms.filter(function (n) { return !la[N.urlBlob(BASE, n)]; });
+          if (!manque.length) return;
+          return telecharger(manque, tailles, noms);
+        });
+      });
+    }).then(function (r) {
+      // le porte.json gardé suit toujours celui du jour, même quand seul le sel a changé (--sel-neuf) : sinon,
+      // hors ligne, la porte rouvrirait l'ancien avec la nouvelle clé (trouvé le 18 décembre 2026)
+      if (r === 'deja' && JSON.stringify(ET.courant) === JSON.stringify(PJ)) return;
+      var nouvel = ET && ET.courant && ET.courant.sommaire !== PJ.sommaire
+        ? { courant: PJ, precedent: ET.courant }
+        : { courant: PJ, precedent: (ET && ET.precedent) || null };
+      nouvel.complet = PJ.sommaire;
+      ET = nouvel;
+      return N.ecrire('etat', nouvel).then(function () { if (r !== 'deja') return menage(); });
+    }).then(pret).then(ouvrir);
+  }
+
+  function telecharger(manque, tailles, noms) {
+    montre('prepa');
+    var total = 0, fait = 0, deja = 0;
+    noms.forEach(function (n) { total += N.tailleBlob(tailles[n]); });
+    deja = total - manque.reduce(function (s, n) { return s + N.tailleBlob(tailles[n]); }, 0);
+    function avance() {
+      var p = Math.min(1, (deja + fait) / total);
+      $('jauge').style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      $('avance').textContent = Math.floor(p * 100) + ' %';
+    }
+    avance();
+    var i = 0, PARALLELE = 4;
+    function un() {
+      if (i >= manque.length) return Promise.resolve();
+      var n = manque[i++];
+      return N.blob(BASE, n, true).then(function () { fait += N.tailleBlob(tailles[n]); avance(); return un(); });
+    }
+    var fils = []; for (var k = 0; k < PARALLELE; k++) fils.push(un());
+    return Promise.all(fils);
+  }
+
+  // les fichiers qu'aucune des deux versions gardées ne nomme s'en vont
+  function menage() {
+    var garder = {};
+    function noter(som, pj) { garder[N.urlBlob(BASE, pj.sommaire)] = 1; Object.keys(som.f).forEach(function (k) { garder[N.urlBlob(BASE, som.f[k][0])] = 1; }); }
+    noter(SOM, PJ);
+    var prec = ET.precedent ? N.ouvrirCle(ET.precedent, KEK).then(function (cle) {
+      return N.sommaire(BASE, ET.precedent, cle, false).then(function (s) { noter(s, ET.precedent); });
+    }).catch(function () {}) : Promise.resolve();
+    return prec.then(function () {
+      return caches.open(N.CACHE_D).then(function (c) {
+        return c.keys().then(function (reqs) {
+          return Promise.all(reqs.filter(function (q) { return !garder[q.url]; }).map(function (q) { return c['delete'](q); }));
+        });
+      });
+    }).catch(function () {});
+  }
+
+  // le service worker doit être en place avant d'ouvrir une page du journal
+  function pret() {
+    var attente = new Promise(function (ok, ko) { setTimeout(function () { ko(new Error('sw')); }, 20000); });
+    return Promise.race([navigator.serviceWorker.ready, attente]).then(function (reg) {
+      if (reg.active) reg.active.postMessage('recharger');
+      if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('recharger');
+    });
+  }
+
+  // ---------- 4. les portes ----------
+  function ouvrir() {
+    var cible = versValide() || (SOM.portes.length === 1 ? BASE + SOM.portes[0].id + '/' + SOM.portes[0].entree : null);   // une seule porte : elle s'ouvre d'elle-même
+    if (cible) { location.replace(cible); return; }
+    var ul = $('portes'); ul.innerHTML = '';
+    ul.style.setProperty('--n', Math.min(SOM.portes.length, 3));
+    SOM.portes.forEach(function (p) {
+      var li = document.createElement('li'), a = document.createElement('a'), h = document.createElement('h2'), s = document.createElement('span');
+      a.className = 'porte'; a.href = BASE + p.id + '/' + p.entree;
+      h.textContent = p.titre || p.nom;
+      s.className = 'lire'; s.innerHTML = 'Ouvrir le journal ' + FLECHE;
+      a.appendChild(h); a.appendChild(s); li.appendChild(a); ul.appendChild(li);
+    });
+    montre('portes');
+  }
+  function versValide() {
+    if (!VERS || !SOM) return null;
+    try {
+      var u = new URL(VERS, BASE);
+      if (u.origin !== location.origin || /(^|\/)\.\.?(\/|$)/.test(VERS)) return null;
+      var bon = SOM.portes.some(function (p) { return u.href.indexOf(BASE + p.id + '/') === 0; });
+      return bon ? u.href : null;
+    } catch (x) { return null; }
+  }
+
+  // le titre « Ancêtres » glisse vers le titre du journal qu'on ouvre (transition de vue, Safari 18.2)
+  addEventListener('pageswap', function (e) { if (e.viewTransition) $('titre').style.viewTransitionName = 'vt-journal'; });
+  addEventListener('pageshow', function () { $('titre').style.viewTransitionName = ''; });
+
+  // ---------- 5. ce qui peut rater ----------
+  function panne(e) {
+    var m = e && e.message;
+    if (m === 'reseau') return message('Il faut Internet pour finir de préparer le journal. Rien n’est perdu : il reprendra là où il s’est arrêté.', true);
+    if (m === 'disparu' && !panne.reprise) { panne.reprise = true; return demarrer(); }   // une nouvelle version vient d'être publiée : on repart d'elle
+    if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e)))) return message('Cet appareil n’a plus assez de place pour garder le journal.', true);
+    message('Le journal ne s’est pas ouvert. Réessaie dans un moment.', true);
+  }
+  $('reessayer').addEventListener('click', demarrer);
+  addEventListener('online', function () { if (!$('message').hidden) demarrer(); });
+
+  if (!('serviceWorker' in navigator) || !window.crypto || !crypto.subtle || !window.indexedDB || !window.caches) {
+    message('Ce navigateur ne peut pas ouvrir le journal. Ouvre ce lien avec Safari ou Chrome.', false);
+    return;
+  }
+  navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (r) { REG = r; }, function () {});
+  demarrer();
+})();
+</script>
+</body>
+</html>
